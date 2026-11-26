@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/main"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:padding="16dp">
+
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="Profil"
+        android:textSize="24sp"
+        android:textStyle="bold" />
+
+    <EditText
+        android:id="@+id/etJmeno"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:hint="Jméno"
+        android:inputType="textPersonName" />
+
+    <EditText
+        android:id="@+id/etHmotnost"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:hint="Hmotnost (kg)"
+        android:inputType="numberDecimal" />
+
+    <EditText
+        android:id="@+id/etVyska"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:hint="Výška (cm)"
+        android:inputType="numberDecimal" />
+
+    <Button
+        android:id="@+id/btnUlozit"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="Uložit profil" />
+</LinearLayout>

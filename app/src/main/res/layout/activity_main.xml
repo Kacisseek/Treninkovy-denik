@@ -3,40 +3,34 @@
     android:id="@+id/main"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
+    android:gravity="center"
     android:orientation="vertical"
-    android:padding="16dp">
+    android:padding="24dp">
 
     <TextView
-        android:layout_width="match_parent"
+        android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:text="Katalog cviků"
-        android:textSize="24sp"
+        android:text="Tréninkový deník"
+        android:textSize="28sp"
         android:textStyle="bold" />
 
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:layout_marginBottom="32dp"
+        android:text="Zapisuj tréninky a sleduj svůj silový progres."
+        android:textAlignment="center" />
+
     <Button
-        android:id="@+id/btnPridat"
+        android:id="@+id/btnKatalog"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:text="Přidat cvik" />
+        android:text="Katalog cviků" />
 
-    <TextView
+    <Button
+        android:id="@+id/btnProfil"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:text="Klepnutí = úprava, dlouhé podržení = smazání"
-        android:textSize="12sp" />
-
-    <!-- Zobrazí se jen když je seznam prázdný -->
-    <TextView
-        android:id="@+id/tvPrazdno"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:padding="16dp"
-        android:text="Zatím žádné cviky. Přidej první tlačítkem."
-        android:visibility="gone" />
-
-    <ListView
-        android:id="@+id/lvCviky"
-        android:layout_width="match_parent"
-        android:layout_height="0dp"
-        android:layout_weight="1" />
+        android:text="Profil" />
 </LinearLayout>
