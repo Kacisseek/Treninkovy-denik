@@ -63,7 +63,9 @@ public class DbHelper extends SQLiteOpenHelper {
                 + "FOREIGN KEY (cvikId) REFERENCES cvik(id) ON DELETE CASCADE)");
     }
 
-    // Spustí se při zvýšení verze databáze. Zatím tabulky smaže a vytvoří znovu.
+    // Spustí se při zvýšení verze databáze. Během vývoje tabulky smaže
+    // a vytvoří znovu. V hotové aplikaci by se použilo ALTER TABLE,
+    // aby uživatel nepřišel o data.
     @Override
     public void onUpgrade(SQLiteDatabase db, int staraVerze, int novaVerze) {
         db.execSQL("DROP TABLE IF EXISTS serie");
@@ -89,14 +91,19 @@ public class DbHelper extends SQLiteOpenHelper {
     public ArrayList<Cvik> nactiCviky() {
         ArrayList<Cvik> seznam = new ArrayList<>();
         SQLiteDatabase db = getReadableDatabase();
-        Cursor c = db.rawQuery("SELECT * FROM cvik ORDER BY nazev COLLATE NOCASE", null);
-        // Cursor jde po řádcích výsledku. Čísla v závorkách jsou pořadí
-        // sloupců v tabulce: 0 = id, 1 = nazev, 2 = svalovaSkupina, 3 = poznamka.
-        while (c.moveToNext()) {
-            seznam.add(new Cvik(c.getInt(0), c.getString(1),
-                    c.getString(2), c.getString(3)));
+        // try (...) = Cursor se na konci bloku zavře sám, i když nastane chyba
+        // (obdoba bloku using v C#).
+        try (Cursor c = db.rawQuery("SELECT * FROM cvik ORDER BY nazev COLLATE NOCASE", null)) {
+            while (c.moveToNext()) {
+                // getColumnIndexOrThrow najde sloupec podle jména, takže
+                // nezáleží na pořadí sloupců v tabulce.
+                seznam.add(new Cvik(
+                        c.getInt(c.getColumnIndexOrThrow("id")),
+                        c.getString(c.getColumnIndexOrThrow("nazev")),
+                        c.getString(c.getColumnIndexOrThrow("svalovaSkupina")),
+                        c.getString(c.getColumnIndexOrThrow("poznamka"))));
+            }
         }
-        c.close();
         return seznam;
     }
 
@@ -123,14 +130,16 @@ public class DbHelper extends SQLiteOpenHelper {
     // Vrátí profil, nebo null, když ještě žádný neexistuje.
     public Profil nactiProfil() {
         SQLiteDatabase db = getReadableDatabase();
-        Cursor c = db.rawQuery("SELECT * FROM profil LIMIT 1", null);
-        Profil profil = null;
-        if (c.moveToFirst()) {
-            profil = new Profil(c.getInt(0), c.getString(1),
-                    c.getDouble(2), c.getDouble(3));
+        try (Cursor c = db.rawQuery("SELECT * FROM profil LIMIT 1", null)) {
+            if (c.moveToFirst()) {
+                return new Profil(
+                        c.getInt(c.getColumnIndexOrThrow("id")),
+                        c.getString(c.getColumnIndexOrThrow("jmeno")),
+                        c.getDouble(c.getColumnIndexOrThrow("hmotnost")),
+                        c.getDouble(c.getColumnIndexOrThrow("vyska")));
+            }
         }
-        c.close();
-        return profil;
+        return null;
     }
 
     // Když má profil id 0, vloží se nový, jinak se upraví existující.
@@ -164,12 +173,15 @@ public class DbHelper extends SQLiteOpenHelper {
     public ArrayList<Trenink> nactiTreninky() {
         ArrayList<Trenink> seznam = new ArrayList<>();
         SQLiteDatabase db = getReadableDatabase();
-        Cursor c = db.rawQuery("SELECT * FROM trenink ORDER BY datum DESC", null);
-        while (c.moveToNext()) {
-            seznam.add(new Trenink(c.getInt(0), c.getLong(1),
-                    c.getString(2), c.getString(3)));
+        try (Cursor c = db.rawQuery("SELECT * FROM trenink ORDER BY datum DESC", null)) {
+            while (c.moveToNext()) {
+                seznam.add(new Trenink(
+                        c.getInt(c.getColumnIndexOrThrow("id")),
+                        c.getLong(c.getColumnIndexOrThrow("datum")),
+                        c.getString(c.getColumnIndexOrThrow("nazev")),
+                        c.getString(c.getColumnIndexOrThrow("poznamka"))));
+            }
         }
-        c.close();
         return seznam;
     }
 
@@ -188,13 +200,18 @@ public class DbHelper extends SQLiteOpenHelper {
     public ArrayList<Serie> nactiSerie(int treninkId) {
         ArrayList<Serie> seznam = new ArrayList<>();
         SQLiteDatabase db = getReadableDatabase();
-        Cursor c = db.rawQuery("SELECT * FROM serie WHERE treninkId = ? ORDER BY poradi",
-                new String[]{String.valueOf(treninkId)});
-        while (c.moveToNext()) {
-            seznam.add(new Serie(c.getInt(0), c.getInt(1), c.getInt(2),
-                    c.getInt(3), c.getDouble(4), c.getInt(5)));
+        try (Cursor c = db.rawQuery("SELECT * FROM serie WHERE treninkId = ? ORDER BY poradi",
+                new String[]{String.valueOf(treninkId)})) {
+            while (c.moveToNext()) {
+                seznam.add(new Serie(
+                        c.getInt(c.getColumnIndexOrThrow("id")),
+                        c.getInt(c.getColumnIndexOrThrow("treninkId")),
+                        c.getInt(c.getColumnIndexOrThrow("cvikId")),
+                        c.getInt(c.getColumnIndexOrThrow("poradi")),
+                        c.getDouble(c.getColumnIndexOrThrow("vaha")),
+                        c.getInt(c.getColumnIndexOrThrow("opakovani"))));
+            }
         }
-        c.close();
         return seznam;
     }
 }
