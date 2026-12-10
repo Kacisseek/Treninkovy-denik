@@ -4,6 +4,7 @@ import android.content.Intent;
 import android.os.Bundle;
 import android.widget.Button;
 import android.widget.EditText;
+import android.widget.TextView;
 
 import androidx.activity.EdgeToEdge;
 import androidx.appcompat.app.AppCompatActivity;
@@ -36,16 +37,18 @@ public class CvikFormularActivity extends AppCompatActivity {
         etPoznamka = findViewById(R.id.etPoznamka);
         Button btnUlozit = findViewById(R.id.btnUlozit);
 
+        TextView tvNadpis = findViewById(R.id.tvNadpis);
+
         // Zjistíme, jestli nám seznam poslal data cviku (= úprava).
         Intent intent = getIntent();
         cvikId = intent.getIntExtra("id", 0);
         if (cvikId != 0) {
-            setTitle("Upravit cvik");
+            tvNadpis.setText("Upravit cvik");
             etNazev.setText(intent.getStringExtra("nazev"));
             etSkupina.setText(intent.getStringExtra("skupina"));
             etPoznamka.setText(intent.getStringExtra("poznamka"));
         } else {
-            setTitle("Nový cvik");
+            tvNadpis.setText("Nový cvik");
         }
 
         btnUlozit.setOnClickListener(v -> ulozCvik());
